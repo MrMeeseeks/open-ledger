@@ -1,0 +1,4 @@
+k2708 = El dinero de {0} se derrumbó. Retiró las monedas viejas y emitió una nueva.
+k2709 = El dinero de {0} se derrumbó. Empieza de nuevo con una moneda nueva.
+k2710 = Empezar de cero.
+k2711 = Cuando una moneda se derrumba, los gobiernos suelen retirarla y emitir otra. En 1923 Alemania sustituyó su marco de papel sin valor por el Rentenmark, a razón de un marco nuevo por un billón de los viejos. Los ahorradores lo perdieron todo; las deudas de los prestatarios se esfumaron.

@@ -1,0 +1,11 @@
+k4834 = Se derribó: {0}. Recuperas {1}.
+k4835 = {0} edificios derribados. Recuperas {1}.
+k4836 = Se derribó el edificio: {0}.
+k4837 = Se derribaron {0} edificios.
+k4838 = Pulsa Derribar otra vez (o la tecla Supr) para confirmar.
+k4840 = Pulsa otra vez para confirmar
+k4841 = Derribar {0} edificios
+k4842 = Cancelar y despejar el terreno
+k4843 = Derribar
+k4847 = Recuperas {0}. Tecla: Supr.
+k4848 = Recuperas {0}, la mitad del coste. Tecla: Supr.

@@ -1,0 +1,14 @@
+k2485 = Los bosques y humedales sanos absorbieron una tormenta antes de que llegara a la aldea.
+k2486 = Brotaron nuevos arbustos de bayas donde el suelo está sano.
+k2487 = Una subida de peces remontó el río limpio.
+k2488 = Las hierbas silvestres se extendieron por el borde sano del bosque. +15 hierbas.
+k2489 = Las abejas silvestres dejaron miel en un árbol viejo. +40 de comida.
+k2490 = Las lombrices y los hongos reconstruyeron el suelo de las granjas.
+k2491 = Cantos de pájaros al amanecer. La gente durmió mejor y está más tranquila.
+k2492 = La naturaleza está agotada. Se recolecta más despacio y las tormentas llegan más a menudo.
+k2493 = ¡La naturaleza prospera! Empieza a devolver lo que recibe.
+k2494 = La naturaleza devuelve.
+k2495 = La tierra sana trabaja gratis para ti: los bosques retienen agua y frenan las riadas, los humedales absorben tormentas, las abejas polinizan unas tres cuartas partes de los principales cultivos, las lombrices y los hongos crean suelo, y los peces se recuperan si quedan suficientes. Los economistas lo llaman "servicios ecosistémicos". Muchos pueblos indígenas lo llaman reciprocidad: cuida la tierra y la tierra te cuidará.
+k2496 = Lo sana que está la tierra. Por encima de 70 devuelve; por debajo de 35 se vuelve en contra.
+k2497 = Una carrera armamentística.
+k2498 = A medida que las aldeas se enriquecen, los saqueadores llegan mejor armados y mejor organizados. La historia real muestra el mismo patrón: la riqueza atrae a los saqueadores, así que los gobernantes gastaban cada vez más en murallas y soldados, y esos costes se pagaban con impuestos, deuda o monedas más finas.

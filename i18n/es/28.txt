@@ -1,0 +1,3 @@
+k3650 = Me voy a los yacimientos. El mundo paga bien por esto.
+k3651 = Alguien tiene que sacarlo.
+k3652 = Cosecha con cuidado, ingresos estables.

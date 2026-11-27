@@ -1,0 +1,6 @@
+k3621 = La respuesta:
+k3622 = Recuerda: {2}
+k3623 = Inténtalo una vez más, o
+k3624 = Muéstrame la respuesta
+k3625 = Tómate tu tiempo.
+k3626 = Las preguntas llegarán con menos frecuencia hasta que las cosas se calmen. Fallar el test rápido nunca te cuesta nada: pide ver la respuesta cuando quieras.

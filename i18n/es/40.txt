@@ -1,0 +1,45 @@
+k4787 = 🧩 Un comerciante en la puerta
+k4788 = Un comerciante ofrece a tu aldea un trato de madera. ¿Cuál te da más madera?
+k4789 = {0} de madera ahora mismo
+k4790 = {0} de madera cada minuto durante {1} minutos
+k4791 = Lanza una moneda: {0} de madera, o nada
+k4792 = +{0} de madera.
+k4793 = La primera entrega de {0} de madera llega en un minuto.
+k4794 = ¡Cara! +{0} de madera.
+k4795 = Cruz. Esta vez no hay madera.
+k4796 = Ahora: {0}. Con el tiempo: {1} × {2} = {3}. La moneda gana la mitad de las veces, así que vale {4} ÷ 2 = {5} de media.
+k4797 = 🧩 Prepara el invierno
+k4798 = Se acerca el invierno. Tienes {0} de comida y tus {1} habitantes comen unos {2} por minuto. Si nadie cultiva, ¿cuántos minutos completos dura la comida?
+k4799 = Tu almacenero cava una bodega fría. +{0} de comida.
+k4800 = {0} ÷ {1} = {2}, así que {3} minutos completos.
+k4801 = 🧩 El capitán necesita números
+k4802 = Los exploradores ven venir a {0} saqueadores. Cada uno tiene {1} de vida. Un guardia golpea {2} una vez por segundo. ¿Cuántos guardias los vencen a todos en {3} segundos?
+k4803 = El capitán confía en tu plan y un voluntario se une a la guardia. +1 guardia.
+k4804 = Vida a vencer: {0} × {1} = {2}. Un guardia en {3} segundos: {4} × {5} = {6}. {7} ÷ {8} = {9}, así que necesitas {10}.
+k4805 = 🧩 Cuenta los impuestos
+k4806 = Cada una de tus {0} casas paga unas {1} monedas de impuesto cada 10 segundos. ¿Cuántas monedas entran cada minuto?
+k4807 = El recaudador encuentra un pago olvidado. +{0} monedas.
+k4808 = {0} × {1} = {2} cada 10 segundos. Un minuto tiene seis de esos: {3} × 6 = {4}.
+k4809 = 🧩 ¿Quién se llevó las monedas?
+k4812 = Se culpó a la persona equivocada y la aldea está algo molesta.
+k4813 = Si lo hizo {0}, {1} y {2} dicen la verdad: dos verdades. Si lo hizo {3}, {4} y {5} dicen la verdad: otra vez dos. Solo si lo hizo {6} hay exactamente una persona ({7}) que dice la verdad.
+k4814 = 🧩 Tus precios han subido
+k4815 = Un carro de madera costaba 100 monedas cuando tu aldea empezó a usar dinero. Desde entonces los precios de tu aldea han subido un {0}%. ¿Cuánto cuesta ahora el carro?
+k4816 = Compras antes de que los precios vuelvan a subir. +{0} de madera.
+k4817 = El {0}% de 100 es {1}, así que 100 + {2} = {3}. Cada vez que se imprime o se presta dinero nuevo, este número sube.
+k4818 = 🧩 Planea la obra
+k4819 = Tienes {0} de madera. Una granja cuesta {1} y una casa {2}. Si primero construyes una granja, ¿cuántas casas puedes hacer con la madera que queda?
+k4820 = Planear bien ahorra madera. +{0} de madera, suficiente para otra casa.
+k4821 = Quedan {0} − {1} = {2}. {3} ÷ {4} = {5}, así que {6} casas.
+k4822 = 🧩 Cuentas del mercado
+k4823 = En tu mercado, 50 de madera cuestan {0} monedas. Después de comprar, el precio sube un 10%, a {1}. ¿Cuánto cuestan en total dos cargas de 50?
+k4824 = Al comerciante le gustan los compradores listos y añade una carga gratis. +50 de madera.
+k4825 = {0} + {1} = {2}. Comprar mucho de golpe sube el precio. Eso es la oferta y la demanda.
+k4826 = Un acertijo sobre tu aldea. Tu respuesta cambia el juego.
+k4827 = Entrega del comerciante: +{0} de madera.
+k4828 = racha de {0}
+k4829 = Acertijo de la aldea
+k4830 = No es la mejor respuesta.
+k4831 = Alguien robó del almacén de la aldea. {0} dice: «Yo no fui». {1} dice: «Fue {2}». {3} dice: «Yo no fui». Solo uno de ellos dice la verdad. ¿Quién fue?
+k4832 = {0} devuelve las monedas. +{1} monedas.
+k4833 = {0} devuelve la comida. +{1} de comida.

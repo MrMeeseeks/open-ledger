@@ -1,0 +1,216 @@
+<meta charset="utf-8">
+<title>Open Ledger</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&family=Silkscreen:wght@400;700&family=Vazirmatn:wght@400;600;700&display=swap">
+<style>
+/* Layout: classic RTS screen. Resource bar on top, the living map in the middle with a goals/minimap column, the command panel along the bottom. Single committed dark look. */
+:root{ color-scheme:dark; --night:#0b0f1a; --panel:#151d2e; --panel2:#1c2740; --edge:#34466c; --text:#f0e7cd; --dim:#9aa5bf; --gold:#f4c542; --red:#e0524d; --green:#6cc070; --orange:#f7931a;
+  --f-ui:"Pixelify Sans","Lucida Console",monospace; --f-label:"Silkscreen","Lucida Console",monospace; }
+*{box-sizing:border-box} [hidden]{display:none!important}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--night);color:var(--text);font-family:var(--f-ui);font-size:14px;line-height:1.3;
+  padding:6px max(6px, env(safe-area-inset-right, 0px)) 6px max(6px, env(safe-area-inset-left, 0px))}
+button{font-family:var(--f-ui);color:var(--text)}
+h2,h3{font-family:var(--f-label);margin:0;line-height:1.15;text-wrap:balance}
+p{margin:0}
+.px{border:3px solid var(--edge);box-shadow:0 0 0 3px var(--night),4px 4px 0 3px #04070f;background:var(--panel)}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) 136px;gap:7px}
+#res{display:flex;flex-wrap:wrap;gap:5px;padding:4px}
+.rc{display:flex;align-items:center;gap:6px;padding:2px 7px;background:var(--panel2);border:2px solid var(--edge);font-variant-numeric:tabular-nums}
+.rc canvas{width:16px;height:16px;image-rendering:pixelated}
+.rc b{font-size:1rem} .rc small{font-family:var(--f-label);font-size:.55rem;color:var(--dim)}
+.rc.wide b{font-size:.85rem}
+.bad{color:var(--red)!important} .good{color:var(--green)!important}
+.spark svg{display:block}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:7px;min-height:0}
+.stage{position:relative;padding:3px;min-width:0;min-height:0;display:grid;place-items:center;background:#000}
+#game{display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;cursor:crosshair;background:#000}
+#freeBtn{position:absolute;left:10px;top:10px;z-index:2;opacity:.75;background:#151d2ee6;font-weight:700;letter-spacing:.04em;padding-inline:14px} #freeBtn.has{opacity:1;border-color:var(--gold);color:var(--gold)} #panel .acts.flash{animation:bflash 1s ease-out} @keyframes bflash{0%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
+#bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bub{position:absolute;transform:translate(-50%,-100%);max-width:190px;width:max-content;background:#f0e7cd;color:#140e1c;border:2px solid #140e1c;padding:2px 6px 3px;font-size:.74rem;line-height:1.2;text-align:center;box-shadow:2px 2px 0 #04070f;transition:opacity .3s}
+.bub b{display:block;font-family:var(--f-label);font-size:.5rem;color:#7a3a2a}
+.bub::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-3px;border:3px solid transparent;border-top-color:#140e1c}
+#hint,#banner{position:absolute;left:12px;right:12px;font-family:var(--f-label);font-size:.66rem;padding:5px 8px;text-align:center}
+#hint{bottom:12px;background:#0b0f1add;border:2px solid var(--gold);color:var(--gold)}
+#banner{top:44px;background:#2a1420ee;border:2px solid var(--red);color:#ffd0c8}
+.side{display:flex;flex-direction:column;gap:7px;min-width:0;min-height:0}
+.box{padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+#quests{flex:0 1 auto;min-height:0;overflow:hidden} #lessonBox{flex:1 1 0;min-height:60px;overflow:hidden} #mapBox{flex:none}
+.box h3{font-size:.7rem;color:var(--gold)}
+.q{display:flex;gap:6px;font-size:.8rem;color:var(--dim)} .q i{font-style:normal;flex:none;width:12px}
+.q.done{color:#6a7a6a} .q.done i{color:var(--green)}
+.q.now{color:var(--text)} .q.now i{color:var(--gold)}
+#lessonBox{border-color:var(--gold)} #lessonBox.pulse{animation:pulse 1s steps(4) 2}
+@keyframes pulse{50%{border-color:var(--orange);box-shadow:0 0 0 3px var(--night),0 0 0 6px var(--orange)}}
+#lesson{font-size:.82rem;overflow:auto;min-height:0} #lesson b{color:var(--gold)}
+#mini{display:block;margin:0 auto;height:min(120px,17vh);aspect-ratio:4/3;image-rendering:pixelated;border:2px solid var(--edge);cursor:pointer;touch-action:none}
+.pan{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.btn{font-family:var(--f-label);font-size:.62rem;padding:5px 7px;background:var(--panel2);border:3px solid var(--edge);cursor:pointer;color:var(--text)}
+.btn:hover{border-color:var(--gold)} .btn.go{background:var(--gold);color:#140e1c;border-color:#fff3b0}
+.bottom{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:7px;min-height:0}
+#panel{padding:6px 8px;display:flex;gap:10px;align-items:flex-start;min-height:0;overflow:hidden}
+.pi{flex:0 1 250px;min-width:150px;max-height:100%;overflow:hidden;display:flex;flex-direction:column;gap:3px} .pi b{font-family:var(--f-label);font-size:.7rem;color:var(--gold)} .pi p{font-size:.78rem;color:var(--dim)} .pi .stat{color:var(--text)}
+.acts{flex:1 1 0;min-width:0;max-height:100%;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;align-content:start;scrollbar-width:thin}
+.act{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:5px;align-items:center;text-align:left;padding:3px 6px;background:var(--panel2);border:2px solid var(--edge);cursor:pointer;min-width:0}
+.act canvas{grid-row:1 / span 2;width:16px;height:16px;image-rendering:pixelated}
+.act b{font-family:var(--f-label);font-size:.56rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .act small{font-size:.68rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#econ{padding:5px 8px;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto 1fr;gap:3px 8px;overflow:hidden;min-height:0}
+#econ h3{grid-column:1/-1;font-size:.62rem;color:var(--gold);display:flex;justify-content:space-between;gap:6px} #econ h3 span{color:var(--dim)}
+.pr{display:flex;flex-direction:column;gap:1px;min-width:0} .pr small{font-family:var(--f-label);font-size:.5rem;color:var(--dim)} .pr b{font-size:.95rem;font-variant-numeric:tabular-nums} .pr em{font-style:normal;font-size:.66rem;color:var(--dim)}
+.dial{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;border-top:2px dashed var(--edge);padding-top:4px;min-height:0}
+.dial label{font-family:var(--f-label);font-size:.56rem;color:var(--text);display:flex;justify-content:space-between} .dial label b{color:var(--gold)}
+.dial input{width:100%;accent-color:var(--gold);margin:0;cursor:pointer} .dial p{font-size:.7rem;color:var(--dim)}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr) 190px} .bottom{grid-template-columns:minmax(0,1fr) 260px}}
+.act:hover{border-color:var(--gold)} .act.poor{opacity:.5} .act.age{border-color:var(--gold);background:#2a2410}
+.act:focus-visible,.btn:focus-visible,.choice:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.modal{position:fixed;inset:0;background:#04070fd8;display:grid;place-items:center;z-index:20;padding:max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px))}
+.mbox{max-width:720px;width:100%;max-height:100%;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.mbox h2{font-size:1.15rem;color:var(--gold)} .mbox h2.big{font-size:clamp(1.8rem,6vw,3rem);text-shadow:4px 4px 0 #7a3a2a}
+.mbox .yr{font-family:var(--f-label);font-size:.68rem;color:var(--orange)}
+.choices{display:flex;flex-direction:column;gap:8px} .choice{text-align:left;padding:10px 12px;background:var(--panel2);border:3px solid var(--edge);cursor:pointer;display:flex;flex-direction:column;gap:2px} .choice:hover{border-color:var(--gold)} .choice small{color:var(--dim)}
+.fact{border-left:4px solid var(--gold);padding:6px 10px;background:#0b0f1a;font-size:.92rem}
+.dlg{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start} .dlg canvas{width:64px;height:64px;image-rendering:pixelated;border:3px solid var(--edge)} .dlg .who{font-family:var(--f-label);font-size:.7rem;color:var(--gold)} .dlg p{font-size:1.02rem}
+.codex{display:flex;flex-direction:column} .ce{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:8px 0;border-top:2px dashed var(--edge)} .ce b{font-family:var(--f-label);color:var(--gold);font-size:.7rem} .ce p{min-width:0}
+kbd{font-family:var(--f-label);font-size:.66rem;background:var(--panel2);border:2px solid var(--edge);padding:1px 4px}
+#toast{position:fixed;right:max(14px, env(safe-area-inset-right, 0px));bottom:max(14px, env(safe-area-inset-bottom, 0px));max-width:340px;padding:10px 12px;z-index:15;font-size:.9rem}
+.flash{position:fixed;left:50%;top:35%;transform:translate(-50%,-50%);font-family:var(--f-label);font-size:clamp(1.4rem,5vw,2.4rem);color:var(--gold);text-shadow:4px 4px 0 #7a3a2a;z-index:30;pointer-events:none;animation:pop 1.6s steps(8) forwards;text-align:center}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.6)}25%{transform:translate(-50%,-50%) scale(1.1)}80%{opacity:1}100%{transform:translate(-50%,-70%);opacity:0}}
+
+/* ---- readability pass: one clear pixel face, bigger sizes, stronger contrast ---- */
+:root{ --dim:#c3cbe0; --f-label:"Pixelify Sans","Lucida Console",monospace; --f-title:"Silkscreen","Pixelify Sans",monospace; }
+body{font-size:15px;line-height:1.35;-webkit-font-smoothing:none;font-smooth:never}
+h2,h3,.btn,.act b,.pi b,.rc small,#econ h3,.pr small,.dial label,.box h3,.bub b,kbd,.ce b,.dlg .who,.mbox .yr,#hint,#banner{font-family:var(--f-label);font-weight:600;letter-spacing:.02em}
+.mbox h2.big,.flash{font-family:var(--f-title)}
+.app{grid-template-rows:auto minmax(0,1fr) 156px}
+.main{grid-template-columns:minmax(0,1fr) 270px}
+.bottom{grid-template-columns:minmax(0,1fr) 370px}
+.rc{padding:3px 8px} .rc small{font-size:12px;text-transform:uppercase;color:var(--dim)} .rc b{font-size:17px} .rc.wide b{font-size:15px}
+.box h3{font-size:14px} .q{font-size:14px;line-height:1.3} #lesson{font-size:14px;line-height:1.4}
+.btn{font-size:13px;padding:5px 9px}
+.pi{flex:0 1 290px} .pi b{font-size:15px} .pi p{font-size:14px;line-height:1.3;color:var(--dim)}
+.acts{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:5px}
+.act{padding:4px 7px} .act b{font-size:13px} .act small{font-size:13px;color:var(--dim)}
+#econ h3{font-size:14px} .pr small{font-size:12px;text-transform:uppercase} .pr b{font-size:19px} .pr em{font-size:13px}
+.dial label{font-size:13px} .dial p{font-size:13px;line-height:1.25}
+.bub{font-size:14px;line-height:1.25;max-width:220px;padding:3px 8px 4px} .bub b{font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+#hint,#banner{font-size:14px} #freeBtn{font-size:13px}
+#toast{font-size:15px;line-height:1.35} .fact{font-size:15px} .mbox{font-size:16px} .mbox .yr{font-size:13px} .ce b{font-size:13px} .dlg p{font-size:17px} .dlg .who{font-size:13px} kbd{font-size:12px}
+.choice b{font-size:16px} .choice small{font-size:14px}
+.top{display:flex;gap:7px;min-width:0} .top #res{flex:1 1 auto;min-width:0} #tools{display:flex;gap:5px;align-items:center;padding:4px;flex:none}
+#mini{height:min(130px,19vh)}
+.pi{flex:0 1 250px} .acts{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))} .act small{font-size:12px} .act b{font-size:12.5px}
+.choices .btn{font-size:16px;padding:9px 12px}
+#toast{left:50%;right:auto;bottom:auto;top:62px;transform:translateX(-50%);max-width:460px;text-align:center;border-color:var(--gold)}
+.act small{font-variant-numeric:tabular-nums}
+#res{gap:4px;padding:3px} .rc{padding:2px 6px;gap:5px} .rc small{font-size:11px} .rc b{font-size:15px} .rc.wide b{font-size:14px} #tools .btn{padding:4px 7px;font-size:12.5px}
+.tabs{grid-column:1/-1;display:flex;gap:4px} .tab{font-family:var(--f-label);font-weight:600;font-size:12.5px;padding:2px 9px;background:transparent;border:2px solid var(--edge);color:var(--dim);cursor:pointer} .tab.on{background:var(--panel2);border-color:var(--gold);color:var(--gold)} .tab span{opacity:.7} .tab:hover{color:var(--text)}
+.pi{flex:0 1 310px;gap:2px} .pi p{font-size:13px;line-height:1.22}
+.pi.slim > p:not(.mood), .pi.slim .hl{display:none}
+#vsheet{position:absolute;left:10px;bottom:10px;width:min(340px,60%);max-height:calc(100% - 60px);overflow:auto;padding:10px 12px;z-index:3;display:flex;flex-direction:column;gap:6px;background:#151d2ef2}
+#vsheet .vs-h{display:flex;align-items:center;gap:8px} #vsheet .vs-h b{font-size:16px;color:var(--gold)} #vsheet .vs-h span{color:var(--dim);font-size:13px;flex:1} .vs-x{background:none;border:2px solid var(--edge);color:var(--text);cursor:pointer;font-size:16px;line-height:1;padding:0 6px}
+#vsheet .vs-say{font-size:15px;background:#f0e7cd;color:#140e1c;padding:6px 8px;border:2px solid #140e1c}
+#vsheet dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:13.5px} #vsheet dt{color:var(--dim)} #vsheet dd{margin:0}
+.pi.mini{flex:0 0 auto;min-width:0;padding:0;justify-content:stretch} .pi.mini > :not(.vbtn){display:none!important}
+.vbtn{height:100%;min-width:88px;max-width:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 8px;text-align:center} .vbtn span{font-size:14px;color:var(--gold)} .vbtn b{font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%} .vbtn small{font-size:11.5px;color:var(--dim)}
+.acts{overflow-x:hidden;grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+.st-watch{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--dim);margin:0} .st-watch b{color:var(--text)}
+.st-ask{font-weight:600;color:var(--gold)}
+.st-delta{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px} .st-delta div{display:flex;gap:6px;align-items:baseline;background:#0b0f1a;padding:5px 8px;border:2px solid var(--edge);font-size:14px} .st-delta span{color:var(--dim);flex:1} .st-delta i{color:var(--dim);font-style:normal} .st-delta b.chg{color:var(--gold)}
+.st-plain,.st-like{border-left:4px solid var(--gold);padding:6px 10px;background:#0b0f1a} .st-like{border-color:#4aa0b0} .st-plain b,.st-like b{display:block;font-size:13px;color:var(--gold);margin-bottom:2px} .st-like b{color:#7ad0e0} .st-plain p,.st-like p{font-size:15.5px;line-height:1.4}
+.st-fb{min-height:1.2em;font-size:15px} .st-fb.ok b{color:var(--green)} .st-fb.no b{color:var(--red)} .st-rem{display:inline-block;margin:6px 0;color:var(--gold)}
+.choice.ok{border-color:var(--green)} .choice.no{border-color:var(--red);opacity:.6}
+@media (max-height:640px){ .app{grid-template-rows:auto minmax(0,1fr) 140px} .pi p,.act small,.dial p{font-size:12.5px} .q{font-size:13px} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+html[lang=fa]{--f-ui:"Vazirmatn",Tahoma,sans-serif;--f-label:"Vazirmatn",Tahoma,sans-serif;--f-title:"Vazirmatn",Tahoma,sans-serif}
+html[lang=fa] *{letter-spacing:0!important}
+html[dir=rtl] .st-plain,html[dir=rtl] .st-like,html[dir=rtl] .fact{border-left:0;border-right:4px solid var(--gold)} html[dir=rtl] .st-like{border-right-color:#4aa0b0}
+html[dir=rtl] .q i{transform:scaleX(-1)}
+html[dir=rtl] canvas{direction:ltr}
+.lang-pick{display:flex;gap:6px;justify-content:center;margin-bottom:4px} .lang-pick .btn{font-size:14px;padding:4px 12px} .lang-pick .btn:nth-child(2){font-family:"Vazirmatn",Tahoma,sans-serif}
+#langBtn{white-space:nowrap}
+.mbox:has(table.led){width:min(1040px,96vw);max-width:min(1040px,96vw)} table.led{width:100%;border-collapse:collapse;margin:4px 0} table.led th{font-size:12.5px;color:var(--dim);text-align:right;padding:3px 6px;font-weight:normal} table.led th small{display:block;font-size:11px} table.led td{padding:5px 6px;border-bottom:2px solid var(--edge);text-align:right;vertical-align:middle} table.led td:first-child,table.led th:first-child{text-align:left} table.led td b{color:var(--gold)} table.led .in{color:#6cc070} table.led .out{color:#e0857d} table.led td small{display:block;color:var(--dim);font-size:11.5px} table.led .keep{text-align:center;white-space:nowrap} table.led .keep .btn{padding:2px 9px;margin:0 4px} table.led .keep span{display:inline-block;min-width:44px;font-weight:bold} .led-auto{display:flex;gap:10px;align-items:center;margin:6px 0} .led-auto span{font-size:13.5px;color:var(--dim)} .st-fb .st-try{color:var(--dim)} .st-fb #st-show{padding:3px 10px;margin-left:4px} .led-idle{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0} .led-idle b{font-size:14px;margin-right:4px} .led-idle .btn{padding:4px 10px} .led-note{font-size:13px;color:var(--dim);margin:2px 0}
+.ev-list p{font-size:14px;padding:4px 8px;border-bottom:2px solid var(--edge);margin:0} .rp-p{font-size:14px;color:var(--dim)} #rpText{width:100%;height:120px;padding:8px;font:inherit;font-size:15px;background:#0c1220;color:#f0e7cd;border:2px solid var(--edge);resize:none} .rp-row{display:flex;gap:10px;align-items:center;margin:6px 0} .rp-row span{font-size:14px;color:#6cc070} #rotate{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;box-sizing:border-box;z-index:50;background:#0c1220;color:#f0e7cd;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center} #rotate b{color:var(--gold);font-size:20px;max-width:calc(100vw - 48px)} #rotate p{font-size:16px;max-width:min(320px,calc(100vw - 48px));line-height:1.4} #rotate .rot-ic{font-size:48px} @media (orientation:portrait) and (max-width:700px){ body:not(.rot-ok) #rotate{display:flex} body:not(.rot-ok){overflow:hidden} } .ls-facts{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px} .ls-facts span{background:#24304a;border:2px solid var(--edge);padding:2px 8px;font-size:13px} .ls-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px} .ls-cols h3{color:var(--gold);font-size:15px;margin-bottom:4px} .ls-sk{display:grid;grid-template-columns:96px 70px 1fr 74px;gap:6px;align-items:center;font-size:13.5px;margin:3px 0} .ls-sk b{color:#9ad0f0;font-weight:normal} .ls-sk i{height:8px;background:#0c1220;border:1px solid var(--edge);display:block} .ls-sk em{display:block;height:100%;background:#6cc070} .ls-sk small,.ls-t small{color:var(--dim);font-size:12px} .ls-t{display:grid;grid-template-columns:42px 90px 1fr;gap:6px;align-items:center;font-size:13.5px;margin:3px 0} .ls-t i{height:8px;background:#c9a0f0;display:block} .ls-none{color:var(--dim);font-size:13.5px} .cp-p{font-size:14px;color:var(--dim)} .cp-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0} .cp-row b{font-size:14px;margin-right:4px} .cp-row .btn{padding:4px 10px} .cp-sec{margin:8px 0} .cp-sec b{font-size:14px} .cp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;margin-top:4px} .cp-res{display:flex;align-items:center;gap:6px;font-size:14px} .cp-res span{min-width:80px;color:var(--gold)} .cp-res .btn{padding:1px 8px} .cp-res b{min-width:40px;text-align:center} .cp-res small{color:var(--dim);font-size:12px} .cp-live{font-size:15px} .cp-live b{color:var(--gold);font-size:20px} .cx-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 6px} .cx-tabs .btn{padding:3px 9px;font-size:13px} .cx-pow{font-size:13.5px;color:#9ad0f0;margin:0 0 4px} .cx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px} .cx-i{border:2px solid var(--edge);background:#151d2e;padding:5px 8px;display:flex;flex-direction:column;gap:2px} .cx-i small{color:var(--dim);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em} .cx-i b{color:var(--gold);font-size:15px} .cx-i p{font-size:12.5px;line-height:1.25;margin:0;flex:1} .cx-i.locked{opacity:.6} .cx-i.locked b{color:var(--dim)} .cx-i.made{border-color:#4f9a3a} .cx-i .btn{padding:3px 8px;font-size:12.5px;align-self:flex-start} .cx-need{color:var(--dim);font-size:12.5px} .cx-ok{color:#6cc070;font-size:13px} .cx-ores{display:grid;grid-template-columns:repeat(5,1fr);gap:6px} .cx-o{border:2px solid var(--edge);padding:5px 7px;display:flex;flex-direction:column;gap:2px;font-size:13px} .cx-o b{color:var(--gold)} .cx-o small{color:var(--dim);font-size:11.5px;line-height:1.2} .cx-o.lk{opacity:.55} .cx-o .btn{padding:2px 6px;font-size:12px} .cx-res{font-size:15px;margin:2px 0 8px} .cx-res b{color:var(--gold)} .cx-ctry{display:grid;grid-template-columns:repeat(3,1fr);gap:5px} .cx-ctry div{border:2px solid var(--edge);padding:4px 7px} .cx-ctry b{color:var(--gold);font-size:13.5px;display:block} .cx-ctry small{color:var(--dim);font-size:12px;line-height:1.2} .mbox:has(.cx-tabs),.mbox:has(.co-forms){width:min(1120px,96vw);max-width:min(1120px,96vw)} table.co{width:100%;border-collapse:collapse} table.co td{padding:4px 6px;border-bottom:2px solid var(--edge)} table.co td b{color:var(--gold);display:block} table.co td small{color:var(--dim);font-size:12px} table.co .in{color:#6cc070} table.co .out{color:#e0857d} .co-d{font-size:13.5px;color:var(--dim);margin:2px 0 4px;min-height:36px} .co-h{color:var(--gold);font-size:15px;margin:8px 0 4px} .co-forms{display:grid;grid-template-columns:repeat(3,1fr);gap:5px} .co-forms .choice{padding:5px 8px;text-align:left} .co-forms .choice small{font-size:12px;line-height:1.25} .co-forms .choice.on{border-color:var(--gold);background:#2a2a1a} .log-tabs{display:flex;gap:6px;margin-bottom:6px} .ch-sum{font-size:14px;color:var(--dim);margin-bottom:4px} .ch-e{border:2px solid var(--edge);padding:6px 9px;background:#151d2e} .ch-e small{display:block;color:#9ad0f0;font-size:12px} .ch-e b{color:var(--gold);font-size:15px} .ch-e p{font-size:13.5px;margin:2px 0;line-height:1.3} .ch-c i{color:#f0e7cd;font-style:normal;font-weight:bold} .ch-n{color:#c9e0b0} .ch-l{color:#c9a0f0} .ch-d{color:var(--dim);font-size:12.5px!important} .mbox:has(.ch-row){width:min(1120px,96vw);max-width:min(1120px,96vw)} .ch-row{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px;align-items:stretch} .ch-e .ch-k{font-size:13.5px;color:inherit;font-weight:bold} .ch-e .ch-s{font-style:normal;color:var(--dim)} .ch-arrow{align-self:center;color:var(--gold);font-size:20px} .ch-nav{display:flex;justify-content:space-between;align-items:center;margin-top:6px} .ch-nav span{color:var(--dim);font-size:13px} #res{cursor:pointer}
+#lessonBox h3{display:flex;align-items:center;gap:5px} #lessonBox .lp{font:inherit;font-size:12px;line-height:1;padding:2px 6px;background:#24304a;color:var(--gold);border:2px solid var(--edge);cursor:pointer} #lessonBox #lessonPause{margin-left:auto} #lessonBox .lp:hover{background:#2f3d5c} #lessonBox.held{border-color:var(--gold)}
+#tools .btn.qsave{display:inline-grid;place-items:center;padding:4px 6px;line-height:0} .btn.qsave.saved{animation:qsv .9s ease-out} @keyframes qsv{0%{color:var(--gold);transform:scale(1.25)}100%{transform:scale(1)}} table.sv tr.sv-quick td{border-top:2px solid var(--edge)}
+.ins-arch{background:#0b0f1a;border:2px solid var(--gold);padding:10px 12px;margin:6px 0 10px} .ins-arch small{color:var(--dim);font-size:12px;display:block} .ins-arch b{color:var(--gold);font-size:20px;display:block;margin:2px 0 4px} .ins-arch p{margin:0} .ins-ax{display:grid;grid-template-columns:96px 1fr 96px;gap:8px;align-items:center;margin:5px 0;font-size:13px} .ins-ax span:first-child{text-align:right;color:var(--dim)} .ins-ax span:last-child{color:var(--dim)} .ins-tr{position:relative;height:10px;background:#0b0f1a;border:2px solid var(--edge)} .ins-tr i{position:absolute;top:-4px;width:8px;height:14px;margin-left:-4px;background:var(--gold)} .ins-src{color:var(--dim);font-size:13px} .ins-h{border-left:3px solid var(--gold);padding:2px 10px;margin:8px 0} .ins-h b{color:var(--gold)} .ins-h p{margin:3px 0;font-size:14px} .ins-dr{color:#9fd3a0} .ins-ul{margin:4px 0;padding-left:18px;font-size:14px} .ins-ul li{margin:4px 0} .ins-t{color:var(--dim);margin-inline-start:6px} .ins-lz h3{color:var(--gold);margin:10px 0 4px} .ins-lz ul{padding-left:18px;margin:4px 0} .ins-lz li{margin:4px 0;font-size:14px} .ins-lz p{font-size:14.5px} .ins-vil{background:#0b0f1a;border:2px solid var(--edge);padding:8px 10px;color:#9fd3a0} .ins-next{color:var(--dim)} .ins-chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:8px 0} .ins-c{display:flex;flex-direction:column;gap:3px;text-align:start;background:#0b0f1a;border:2px solid var(--gold);color:inherit;padding:10px;cursor:pointer;font:inherit} .ins-c small{color:var(--dim);font-size:12px} .ins-c b{color:var(--gold)} .ins-c span{font-size:13px} .ins-c em{font-style:normal;color:#9fd3a0;font-size:12.5px} .ins-c.lock{border-color:var(--edge);opacity:.6;cursor:default} .ins-c.lock b{color:var(--dim)} .choices.col{flex-direction:column;align-items:stretch} .ins-q{font-size:19px}
+table.sv{width:100%;border-collapse:collapse;margin:4px 0} table.sv td{padding:5px 6px;border-bottom:2px solid var(--edge);vertical-align:middle} table.sv td b{display:block;color:var(--gold);font-size:15px} table.sv td small{display:block;color:var(--dim);font-size:12.5px} table.sv td i{color:var(--dim)} table.sv .sv-tag{color:#9ad0f0} table.sv .sv-cloud{color:#c9a0f0} table.sv .sv-act{white-space:nowrap;text-align:right;width:1%} table.sv .sv-act .btn{margin-left:4px;padding:4px 10px} .sv-name input{width:100%;padding:6px 8px;font:inherit;background:#0c1220;color:var(--ink,#f0e7cd);border:2px solid var(--edge)} .sv-note{font-size:13px;color:var(--dim);margin:4px 0} .btn.warn{background:#7a2a26}
+/* Farsi: same layout as English; only the text inside each box runs right-to-left */
+html[lang=fa] :is(p,li,h2,h3,td,th,small,b,i,em,label,dt,dd,.btn,.tab,.bub,#toast,#hint,#banner,.yr,.who,.st-ask,.choice){unicode-bidi:plaintext}
+.mbox:has(table.nb){width:min(1120px,96vw);max-width:min(1120px,96vw)}
+.mp{background:#0b0f1a;border:2px solid #9a5ad0;padding:8px 10px;display:flex;flex-direction:column;gap:6px} .mp>b{color:#c9a0f0} .mp>b span{color:var(--dim);font-weight:400} .mp p{font-size:13.5px;color:var(--dim)}
+.mp-row{display:flex;gap:8px;flex-wrap:wrap} .mp-row input{flex:1;min-width:160px;background:#151d2e;border:2px solid var(--edge);color:var(--text);font:inherit;padding:4px 8px}
+.mp .nb td,.mp .nb th{font-size:12.5px;padding:3px 5px} .mp-off{opacity:.55} .mp i{color:var(--green);font-style:normal} .mp-act{display:flex;gap:3px;flex-wrap:nowrap;justify-content:center} .mp-act .btn{font-size:11px;padding:2px 5px;white-space:nowrap}
+.nb th,.nb td{padding:2px 5px} .nb-logs p{font-size:12px} .nb-logs>div{padding:4px 6px;gap:2px}
+#offer{position:absolute;left:10px;top:44px;width:min(320px,48%);z-index:4;background:#151d2ef2;border:3px solid #4aa0b0;padding:8px 10px;display:flex;flex-direction:column;gap:4px;box-shadow:3px 3px 0 #04070f}
+#offer small{font-family:var(--f-label);font-size:11px;text-transform:uppercase;color:#7ad0e0} #offer b{color:var(--gold);font-size:15px} #offer p{font-size:14px;line-height:1.3} .of-b{display:flex;gap:6px} .of-b .btn{font-size:13px}
+html[dir=rtl] #offer{left:auto;right:10px}
+table.nb{border-collapse:collapse;width:100%;font-size:14px} .nb th,.nb td{border:2px solid var(--edge);padding:4px 6px;text-align:center} .nb th{color:var(--gold);font-family:var(--f-label);font-size:12.5px} .nb tr th:first-child{text-align:start;color:var(--dim)}
+.nb .nb-good{color:var(--green);font-weight:700} .nb .nb-bad{color:var(--red);font-weight:700} .nb .nb-pol{font-size:12px;color:var(--dim);line-height:1.25}
+.nb-logs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .nb-logs>div{background:#0b0f1a;border:2px solid var(--edge);padding:6px 8px;display:flex;flex-direction:column;gap:3px} .nb-logs b{color:var(--gold)} .nb-logs p{font-size:12.5px;line-height:1.25;color:var(--dim)} .nb-logs .btn{margin-top:auto;font-size:12px}
+.ck{display:flex;flex-wrap:wrap;gap:6px} .ck .btn{font-size:14px} .ck .btn:disabled{opacity:.45;cursor:default}
+.ck-a{display:flex;flex-direction:column;gap:4px;min-height:0} .ck-a p{background:#0b0f1a;border:2px solid var(--edge);padding:5px 8px;font-size:14.5px;line-height:1.35} .ck-a b{color:#7ad0e0;margin-inline-end:6px}
+.st-verdict{border:3px solid;padding:6px 10px;font-size:16px;background:#0b0f1a} .st-verdict b{font-family:var(--f-label);letter-spacing:.04em}
+#echo{position:absolute;right:10px;top:10px;width:min(310px,46%);z-index:4;background:#151d2ef2;border:3px solid #9a5ad0;padding:8px 10px;display:flex;flex-direction:column;gap:2px;box-shadow:3px 3px 0 #04070f}
+#echo small{font-family:var(--f-label);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#c9a0f0} #echo b{color:var(--gold);font-size:15px} #echo i{font-style:normal;font-size:13px;color:var(--dim)} #echo i::before{content:"→ "} #echo p{font-size:14.5px;line-height:1.3;margin-top:2px}
+#echo.show{animation:echoIn .35s steps(5)} @keyframes echoIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+html[dir=rtl] #echo{right:auto;left:10px} html[dir=rtl] #echo i::before{content:"← "}
+/* bottom panel: narrower description, wider action buttons */
+.pi:not(.mini){flex:0 1 210px;min-width:140px} .pi:not(.mini) p{font-size:12.5px;line-height:1.2}
+#panel .acts{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+</style>
+<div class="app">
+  <div class="top"><div id="res" class="px"></div><div class="tools px" id="tools"><button class="btn" id="speed" title="Game speed: click to change">×1</button><button class="btn" id="help" title="How to play">Help</button><button class="btn" id="learn" title="The real history behind the game">Learn</button></div></div>
+  <div class="main">
+    <div class="stage px"><canvas id="game" aria-label="Game map"></canvas><div id="hint" hidden></div><div id="banner" hidden></div></div>
+    <div class="side">
+      <div class="box px" id="quests"></div>
+      <div class="box px" id="lessonBox"><h3>Obol says</h3><p id="lesson">Follow the goals above. Every building teaches something about money.</p></div>
+      <div class="box px" id="mapBox"><canvas id="mini"></canvas></div>
+    </div>
+  </div>
+  <div class="bottom"><div id="panel" class="px"></div><div id="econ" class="px"></div></div>
+</div>
+<div class="modal" id="modal" hidden><div class="mbox px" id="mbox"></div></div>
+<div id="toast" class="px" hidden></div>
+<script>
+const HELP_HTML = `<h2>How to play</h2><div class="codex">
+  <div class="ce"><b>Select</b><p>Click a villager, or click and drag a box around many villagers or soldiers. Press <kbd>,</kbd> to select every free villager. Click a building to see what it can do.</p></div>
+  <div class="ce"><b>Give orders</b><p>With villagers selected, click a <b>tree</b> (wood), <b>berry bush</b> (food), <b>grey rock</b> (metal) or open ground (walk there). Right-click works too.</p></div>
+  <div class="ce"><b>Free villagers</b><p>A small yellow mark floats over villagers with nothing to do. <kbd>.</kbd> jumps to the next one; <kbd>,</kbd> selects all of them. The <b>Build</b> button (top-left of the map) or <kbd>B</kbd> picks free villagers as builders and opens the building list.</p></div>
+  <div class="ce"><b>Bored villagers</b><p>A villager left with nothing to do for about 15 seconds finds work by themselves: they help build, work an empty farm, or join whichever job (berries, farming, wood, metal) has the fewest workers. Give orders any time to change their job.</p></div>
+  <div class="ce"><b>Build</b><p>Select a villager, press a building button at the bottom, then click open grass. Villagers walk over and build it.</p></div>
+  <div class="ce"><b>Farms</b><p>Build a Farm, then click it with a villager selected. That villager makes food forever.</p></div>
+  <div class="ce"><b>Train</b><p>Click the Town Center to train villagers. Houses raise your population limit.</p></div>
+  <div class="ce"><b>Move the view</b><p>Arrow keys or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, move the mouse near any edge of the map (the closer to the edge, the faster), click the minimap, or use the arrow buttons. Right-click and drag (or middle-drag) to move the map; on a touch screen, drag with one finger. Left-click and drag draws a box that selects every villager and soldier inside it. <kbd>Space</kbd> jumps home. <kbd>Esc</kbd> closes menus like this one. Scroll the mouse wheel (or press <kbd>+</kbd> / <kbd>-</kbd>) to zoom in and out.</p></div>
+  <div class="ce"><b>Ages</b><p>Click the Town Center and press "Advance" when you meet the requirements. Each age is an era of money with new buildings.</p></div>
+  <div class="ce"><b>Villagers</b><p>Every villager has a name and a personality, and remembers what bread cost when they arrived. Now and then one says what they notice. Click one and press <b>Listen</b>, or turn them quiet with <b>Voices</b>.</p></div>
+  <div class="ce"><b>Families</b><p>Villagers pair up and have children when life allows it: enough food, room in a house, and wages that keep up with prices. A child grows up after about three minutes and joins the work. Villagers also remember your money decisions and later say what changed because of them.</p></div>
+  <div class="ce"><b>Passions</b><p>Each villager loves something: baking, music, painting, tinkering, weaving or stories. When life is comfortable they spend free time on it. Enough practice, and a passion becomes a new industry you can build. At night, villagers sleep if life allows it; when wages fall behind prices, some work night shifts instead.</p></div>
+  <div class="ce"><b>Nature</b><p>Fish the river, hunt deer and boar, keep animals in a pen, adopt dogs. Everything regrows only if you leave enough: overfish or overhunt and it is gone. Farm soil wears out unless you switch a farm to regenerative. Cutting forests (and, later, burning fuel) warms the climate and makes floods, droughts and heatwaves worse; trees by the river protect against floods. Villagers plant trees when the forest thins. Avoid the dark woods: snakes and spiders poison. A shaman heals.</p></div>
+  <div class="ce"><b>Heroes</b><p>Villagers fight back when attacked, or run to the Town Center if badly hurt. About one in eight is born with a talent: <i>the Brave</i> (sword) or <i>Sharp-eye</i> (bow). They protect others on their own. Any villager who wins three fights becomes a hero; six wins makes a legend.</p></div>
+  <div class="ce"><b>Auto-build</b><p>Bored villagers build what the village needs: houses when it is full, farms when food is low, and after a raid, barracks, watch towers and a wall ring with gates. They also build healers&#39; huts, pens and new industries, and some volunteer as archers. They only spend when there is a safety margin. Turn it off with the <b>Auto-build</b> button.</p></div>
+  <div class="ce"><b>Plants &amp; mountains</b><p>Wild mushrooms grow at forest edges and the ayahuasca vine only in the dark woods; a Hemp &amp; Medicine Garden grows cannabis. Herbs help shamans heal, pay for ceremonies, and sell at the Market, where you choose whether they are legal and taxed or banned. East of the river rise mountains with caves full of rich ore, guarded by bears, wolves and mountain lions.</p></div>
+  <div class="ce"><b>The river</b><p>Floods sweep away anyone standing on flooded ground and carry them downriver. Now and then the river carves a new branch, sometimes right up to the village or across the land (look for shallow fords). Riverside Plantations must touch the bank: rich silt gives 1.5× food, but floods hit them first. Alligators wait at the banks.</p></div>
+  <div class="ce"><b>Life &amp; disease</b><p>Villagers age (about a year and a half per game minute) and die of old age. Crowds, farm animals, dirty water and trade bring outbreaks that spread person to person; shamans, herbs, a varied diet and space help, and survivors become immune. A village past about 30 people needs shared stories (Temple, Commons Hall, storytellers) or trust frays. Ideas from <i>Sapiens</i> by Yuval Noah Harari.</p></div>
+  <div class="ce"><b>Rulers &amp; families</b><p>Each era has its own rulers: elders, a king, emperor and bankers, Parliament and Crown, a president and central bank, then the 2026 futures. Taxes are set at the Town Center, and who must agree depends on the era. Villagers earn wages, pay tax, buy bread and save to build their own homes. When prices outrun wages, the poor may steal; guards catch thieves, and the Town Center can hand out bread. Everyday news goes to the <b>Log</b>.</p></div>
+  <div class="ce"><b>Canals &amp; levees</b><p>Build Canal Works (Defense tab) to dig canals and raise levees. Drag a canal out from the river: it drains floodwater and irrigates fields within 2 tiles. Drag levees along the bank: floodwater cannot pass them, and new river channels turn away. A flood that reaches a house brings it down.</p></div>
+  <div class="ce"><b>Spirit</b><p>Villagers who spend long days gathering forest plants may <b>awaken</b>: they leave your control and become free shamans who forage, milk snakes, heal anyone, build tipis and hold fire ceremonies. Wanderers come out of the woods too. Listen to them: their visions sometimes come true. Enough shamans found a faith with a stone circle, and the ruler must recognise or ban it. A wild beehive unlocks Apiaries (honey, and bees help nearby farms). The dead are buried, burned or returned to the forest.</p></div>
+  <div class="ce"><b>Stories &amp; Journal</b><p>Every few minutes a short story puts a real choice in your hands: debase the coins? print more receipts? raise rates? You see what changed, get a plain explanation and an everyday comparison, then answer one quick question. Everything you understand goes into your <b>Journal</b>.</p></div>
+  <div class="ce"><b>Speed</b><p>The Speed button cycles ×0.5, ×1, ×2, ×3, ×5 and ×10.</p></div>
+  <div class="ce"><b>Watch</b><p>The <b>Prices</b> box (bottom right) shows bread, a house and a day's wage. Its dial lets you change the money itself: silver in each coin, then interest rates. Watch prices react. <b>Trust</b> is how much people believe in your money. <b>Happiness</b> speeds up work. The game saves itself every 15 seconds.</p></div></div>`;
+const LEARN_HTML = `<h2>The story behind the game</h2><div class="codex">
+  <div class="ce"><b>Barter</b><p>Trading things directly is hard: you need someone who has what you want and wants what you have.</p></div>
+  <div class="ce"><b>Credit</b><p>Mesopotamian temples recorded debts on clay tablets thousands of years before coins.</p></div>
+  <div class="ce"><b>Coins</b><p>Lydia made the first coins around 600 BC. Rome later watered its silver denarius down from about 95% silver to under 5%.</p></div>
+  <div class="ce"><b>Paper</b><p>Song China issued the first government paper money in 1024. Goldsmith receipts grew into fractional-reserve banking.</p></div>
+  <div class="ce"><b>Gold & empire</b><p>The Bank of England (1694) funded wars; the pound, tied to gold, became world money until 1914.</p></div>
+  <div class="ce"><b>Fiat</b><p>In 1971 the dollar's last link to gold was cut. Since 1913 the dollar has lost about 97% of its purchasing power. Most money is now created by banks when they lend.</p></div>
+  <div class="ce"><b>Who holds power</b><p>BlackRock and Vanguard each manage around $10 trillion; with State Street they are the largest shareholder in about 88% of the biggest US companies (Fichtner et al., 2017). The money mostly belongs to ordinary savers, but the funds vote the shares. In the game, "The Index" stands for this concentrated ownership.</p></div>
+  <div class="ce"><b>Bitcoin</b><p>A money with a fixed supply of 21 million that no government or company issues, checked by anyone who runs a node.</p></div>
+  <div class="ce"><b>Governance</b><p><i>Blockchain Governance</i> (De Filippi, Reijers & Mannan, MIT Press, 2024) separates governance <i>by</i> the blockchain (rules enforced by code) from governance <i>of</i> the blockchain (how people decide to change the rules). The 2015–2017 block size war, ending in the SegWit upgrade and the Bitcoin Cash fork, is the classic case.</p></div>
+  <div class="ce"><b>The Venus Project</b><p>Jacque Fresco (1916–2017) and Roxanne Meadows proposed a "resource-based economy": no money, shared resources, automation and designed circular cities. See the documentaries <i>Paradise or Oblivion</i> (2012) and <i>The Choice Is Ours</i> (2016). Critics question how decisions get made without prices or politics, and no such city has been built.</p></div>
+  <div class="ce"><b>CBDCs</b><p>Central bank digital currencies are digital cash issued by a central bank. China's e-CNY and the Bahamas' Sand Dollar exist; the ECB is preparing a digital euro; in 2025 the US barred federal agencies from creating one. Privacy depends entirely on design.</p></div>
+  <div class="ce"><b>Read & watch</b><p><i>Sapiens</i>, <i>The Bitcoin Standard</i>, <i>Broken Money</i>, <i>The Internet of Money</i>, <i>Proof of Money</i>, <i>Blockchain Governance</i>; <span>Simon Dixon's channel</span>; <i>The Choice Is Ours</i> and <i>Paradise or Oblivion</i> from The Venus Project; and The Tuttle Twins for families.</p></div></div>`;
+</script>

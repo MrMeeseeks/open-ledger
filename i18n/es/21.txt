@@ -1,0 +1,7 @@
+k3514 = Trayendo tu partida desde tu cuenta…
+k3515 = No se pudo traer esa partida desde tu cuenta.
+k3516 = El almacenamiento de este navegador está lleno.
+k3517 = ☁ Hay una copia más reciente en tu cuenta
+k3518 = ☁ También guardada en tu cuenta
+k3519 = Las partidas se guardan en este navegador y se copian a tu cuenta, para que puedas seguir desde otro dispositivo. Tu partida también se guarda sola cada pocos segundos, cuando cambias de pestaña o cierras la página, cuando llegas a una nueva era y después de cada historia.
+k3520 = Las partidas se guardan en este navegador, en este dispositivo. Inicia sesión en el juego publicado para guardar también en tu cuenta y seguir desde otro dispositivo.

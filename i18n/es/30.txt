@@ -1,0 +1,3 @@
+k3665 = Gira tu teléfono
+k3666 = Open Ledger es un juego de estrategia: necesita una pantalla ancha. Pon tu teléfono en horizontal, o juega en una tableta o un ordenador.
+k3667 = Jugar de todos modos

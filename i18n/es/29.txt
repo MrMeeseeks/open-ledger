@@ -1,0 +1,15 @@
+k2317 = El patrón Bitcoin
+k2318 = Dinero roto
+k2319 = El internet del dinero
+k2320 = Prueba de dinero
+k3653 = Página {1} de {2}
+k3655 = Algo salió mal entre bastidores. El juego siguió y se guardó un informe para el diseñador.
+k3656 = Informar de un problema
+k3657 = ¿Qué pasó? ¿Qué esperabas? Todo lo confuso, injusto o roto ayuda. El estado de tu partida (era, tierra, gente, idioma) se adjunta automáticamente.
+k3658 = Enviar informe
+k3659 = Escribe unas palabras primero.
+k3660 = Enviando…
+k3661 = ¡Gracias! Tu informe se envió al diseñador.
+k3662 = Guardado en este navegador (no has iniciado sesión). ¡Gracias!
+k3663 = La casa de {0} se derrumbó en la inundación.
+k3664 = Una casa se derrumbó en la inundación.

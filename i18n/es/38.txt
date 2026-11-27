@@ -1,0 +1,6 @@
+k4540 = {0} decisiones hasta ahora.
+k4541 = Cada respuesta de abajo llevó al siguiente capítulo de tu aldea.
+k4542 = Tu aldea se inclina hacia: {0}.
+k4543 = Preguntas rápidas acertadas a la primera: {0}%.
+k4544 = Basado en {6} decisiones.
+k4545 = El canal de Simon Dixon

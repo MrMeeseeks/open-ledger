@@ -1,0 +1,4 @@
+k3617 = Que elijan ellos
+k3618 = Recoger comida
+k3619 = Solo obras en construcción
+k3620 = Cuando los aldeanos no tienen nada que hacer:

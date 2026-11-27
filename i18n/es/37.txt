@@ -1,0 +1,13 @@
+k4524 = Recursos
+k4525 = Órdenes
+k4526 = Minimapa: haz clic para mover la vista
+k4529 = Menú
+k4530 = Objetivos
+k4531 = Objetivos, Obol, mapa y precios
+k4532 = Selección por recuadro: arrastra un recuadro alrededor de las unidades
+k4533 = Arrastra un recuadro alrededor de aldeanos o soldados para seleccionarlos.
+k4535 = Guardado rápido · guarda con el icono de guardar o Ctrl+S, carga con el icono de carpeta o F9
+k4536 = Cargar tu guardado rápido (F9)
+k4537 = Aún no hay guardado rápido. Elige una partida guardada para cargarla.
+k4538 = Guardado rápido cargado. La partida que estabas jugando se guarda en la ranura de Autoguardado.
+k4539 = Guardado rápido cargado.
