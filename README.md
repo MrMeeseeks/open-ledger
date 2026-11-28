@@ -30,3 +30,7 @@ node build.js ../index.html
 ## Docs
 
 `docs/Learn-by-Living-Game-Bible.pdf`: the design bible.
+
+## License
+
+MIT. See `LICENSE`.
